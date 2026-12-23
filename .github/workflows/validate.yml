@@ -24,12 +24,16 @@ jobs:
           bun-version: latest
       - name: Fetch accepted coding-tooling revision
         env:
-          CODING_TOOLING_REVISION: 2ceb2b57c946fd042fdf098c05427519c146a62f
+          CODING_TOOLING_REVISION: 631adcba2831dd2197b346582f074a41b4db3f11
         run: |
           git clone --filter=blob:none --no-checkout https://github.com/moritzbrantner/coding-tooling.git "$RUNNER_TEMP/coding-tooling"
           git -C "$RUNNER_TEMP/coding-tooling" checkout --detach "$CODING_TOOLING_REVISION"
           test "$(git -C "$RUNNER_TEMP/coding-tooling" rev-parse HEAD)" = "$CODING_TOOLING_REVISION"
           bun install --cwd "$RUNNER_TEMP/coding-tooling" --frozen-lockfile
+      - name: Fetch current shared conventions
+        run: |
+          git clone --quiet --depth 1 https://github.com/moritzbrantner/coding-agent-conventions.git "$RUNNER_TEMP/coding-agent-conventions"
+          echo "CODING_AGENT_CONVENTIONS_ROOT=$RUNNER_TEMP/coding-agent-conventions" >> "$GITHUB_ENV"
       - name: Run canonical repository validation
         run: |
           export CODING_TOOLING_ROOT="$RUNNER_TEMP/coding-tooling"
