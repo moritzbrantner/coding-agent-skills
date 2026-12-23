@@ -16,13 +16,13 @@ extensions: {}
 
 Use this skill when a repository needs an initial `coding-agent-conventions` module selection or an intentional revision of its existing selection.
 
-This skill owns the reasoning procedure for choosing repository policy. It does not own convention definitions, registry mechanics, cache materialization, or integrity checking.
+This skill owns the reasoning procedure for choosing repository policy. It does not own convention definitions, registry mechanics, or rule enforcement.
 
 ## Procedure
 
 1. Inspect the repository before asking questions:
    - read the applicable `AGENTS.md` files and other repository-local instructions;
-   - read `conventions.json`, `conventions.lock.json`, and the managed `.conventions/` index when present;
+   - read the module selection in `conventions.json` when present;
    - inspect manifests, source roots, CI, tool configuration, and other direct evidence of languages, frameworks, infrastructure, and repository purpose.
 2. Reuse caller-provided resolved policy context, including selected files, `sourceRevision`, and repository-local exceptions, for governed decisions. Obtain only missing catalog evidence through the normal policy/tooling path; honor an explicit task-selected revision and do not substitute a remembered catalog. Refresh the resolution after changing the module selection or when validation requires it.
 3. Build the candidate module set from repository evidence:
@@ -35,11 +35,10 @@ This skill owns the reasoning procedure for choosing repository policy. It does 
 6. Apply the final explicit selection using deterministic `coding-tooling` convention mechanics:
    - use `conventions init` for an uninitialized repository;
    - use `conventions add` for a purely additive change;
-   - for a deliberate removal or replacement, change only the requested module selection in `conventions.json`, then use `conventions update` to rematerialize the managed cache;
-   - when the selection is unchanged but the managed cache is stale or damaged, use `conventions update` to rematerialize it before the integrity check;
-   - never hand-edit `conventions.lock.json` or files under `.conventions/`.
-7. Run `coding-tooling conventions check --json`. Then discover and run the normal repository validation path through `coding-tooling`, including deterministic enforcement for the selected modules and any additional repository-local requirements for the changed source/configuration surface. Cache integrity does not run convention enforcement or replace normal repository checks.
-8. Report the requested modules, material owner decisions, local exceptions, and validation result. Do not claim that cache integrity proves current policy freshness.
+   - for a deliberate removal or replacement, change the requested modules in `conventions.json`;
+   - commit only `conventions.json`. Rules always come from the current source, so do not add `conventions.lock.json` or a `.conventions/` copy; delete them where they remain.
+7. Run `coding-tooling conventions check --json`. Then discover and run the normal repository validation path through `coding-tooling`, including deterministic enforcement for the selected modules and any additional repository-local requirements for the changed source/configuration surface. The check only proves that the selection resolves; it does not replace normal repository checks.
+8. Report the requested modules, material owner decisions, local exceptions, and validation result.
 
 ## Human decisions
 

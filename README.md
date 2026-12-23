@@ -92,7 +92,7 @@ Run:
 scripts/validate-capabilities
 ```
 
-When `coding-tooling` is available, also check managed convention-cache integrity with:
+When `coding-tooling` is available, also check that the convention selection resolves:
 
 ```bash
 coding-tooling conventions check
